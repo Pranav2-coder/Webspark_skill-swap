@@ -11,10 +11,37 @@ import {
   Clock,
   Star
 } from 'lucide-react';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Home() {
+  const { toast } = useToast();
+
+  const handleGetStarted = () => {
+    toast({
+      title: "Welcome to SkillSwap! 🎉",
+      description: "Ready to begin your skill-sharing journey? Sign up is quick and easy!",
+      duration: 4000,
+    });
+  };
+
+  const handleLearnMore = () => {
+    toast({
+      title: "How SkillSwap Works ✨",
+      description: "Discover how our time-banking system connects learners and teachers worldwide.",
+      duration: 4000,
+    });
+  };
+
+  const handleFeatureClick = (feature: string) => {
+    toast({
+      title: `${feature} Feature`,
+      description: `Learn more about how ${feature} enhances your SkillSwap experience!`,
+      duration: 3000,
+    });
+  };
+
   return (
-    <div className="min-h-screen bg-background">
+    <div className="min-h-screen bg-background fade-in">
       {/* Hero Section */}
       <section className="relative overflow-hidden bg-gradient-to-br from-primary/10 via-background to-secondary/10">
         <div className="absolute inset-0 bg-grid-black/[0.02] bg-[size:50px_50px]" />
@@ -46,8 +73,9 @@ export default function Home() {
               <Link href="/signup">
                 <Button 
                   size="lg" 
-                  className="px-8 py-4 text-lg"
+                  className="px-8 py-4 text-lg interactive-button gradient-button"
                   data-testid="button-signup"
+                  onClick={handleGetStarted}
                 >
                   Get Started Free
                 </Button>
@@ -56,8 +84,9 @@ export default function Home() {
                 <Button 
                   variant="outline" 
                   size="lg" 
-                  className="px-8 py-4 text-lg"
+                  className="px-8 py-4 text-lg interactive-button smooth-transition"
                   data-testid="button-login"
+                  onClick={handleLearnMore}
                 >
                   Sign In
                 </Button>

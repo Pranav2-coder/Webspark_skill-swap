@@ -19,9 +19,11 @@ import { useUser } from '@/context/UserContext';
 import { useQuery } from '@tanstack/react-query';
 import { Link } from 'wouter';
 import { dummyUsers, dummySessions } from '@/data/dummy';
+import { useToast } from '@/hooks/use-toast';
 
 export default function Dashboard() {
   const { user } = useUser();
+  const { toast } = useToast();
 
   // Mock data for dashboard - in real app would fetch from API
   const upcomingSessions = dummySessions.slice(0, 3);
@@ -30,6 +32,30 @@ export default function Dashboard() {
     { id: '2', title: '5-Star Teacher', description: 'Earned from recent Python session', icon: '⭐' },
     { id: '3', title: 'Level Up!', description: 'Welcome to Level 12', icon: '🚀' },
   ];
+
+  const handleQuickAction = (action: string) => {
+    toast({
+      title: `${action} Action`,
+      description: `${action} feature activated! Here's your interactive response.`,
+      duration: 3000,
+    });
+  };
+
+  const handleJoinSession = (sessionTitle: string) => {
+    toast({
+      title: "Session Starting!",
+      description: `Preparing to join "${sessionTitle}". Check your notifications for meeting details.`,
+      duration: 4000,
+    });
+  };
+
+  const handleViewAchievement = (achievement: string) => {
+    toast({
+      title: "Achievement Unlocked! 🎉",
+      description: `${achievement} - You're doing amazing! Keep up the great work.`,
+      duration: 4000,
+    });
+  };
 
   if (!user) return null;
 
@@ -178,6 +204,7 @@ export default function Dashboard() {
                       size="sm" 
                       className={isTeaching ? "bg-secondary hover:bg-secondary/90" : ""}
                       data-testid={`button-session-${index}`}
+                      onClick={() => handleJoinSession(session.title)}
                     >
                       {isTeaching ? 'Prepare' : 'Join'}
                     </Button>
@@ -201,8 +228,9 @@ export default function Dashboard() {
               {recentAchievements.map((achievement, index) => (
                 <div 
                   key={achievement.id}
-                  className="flex items-center space-x-4 p-4 bg-gradient-to-r from-accent/10 to-secondary/10 rounded-lg border border-accent/20"
+                  className="flex items-center space-x-4 p-4 bg-gradient-to-r from-accent/10 to-secondary/10 rounded-lg border border-accent/20 cursor-pointer hover:bg-gradient-to-r hover:from-accent/20 hover:to-secondary/20 transition-all duration-200"
                   data-testid={`card-achievement-${index}`}
+                  onClick={() => handleViewAchievement(achievement.title)}
                 >
                   <div className="text-2xl">{achievement.icon}</div>
                   <div>
