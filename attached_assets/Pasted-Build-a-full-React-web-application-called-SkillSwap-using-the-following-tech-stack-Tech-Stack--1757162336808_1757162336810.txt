@@ -1,0 +1,116 @@
+Build a full React web application called "SkillSwap" using the following tech stack:
+
+Tech Stack:
+- React + Vite
+- React Router DOM
+- Tailwind CSS
+- Context API for global state (credits, XP, user auth)
+- Firebase Authentication (Email/Google login) [stub functions for now]
+- Dummy JSON data for initial profiles, sessions, leaderboard
+
+---
+
+Website Structure & Features:
+
+1. Layout
+- Top Navbar: Logo (SkillSwap), navigation links, user menu
+- Sidebar (collapsible): Dashboard, Profile, Skill Matcher, Sessions, Leaderboard, Community, Store, Premium, Certification
+- Show XP progress bar, credits balance, and streaks in sidebar
+
+2. Pages & Routes
+/ (Home)
+- Hero section: "Swap Skills, Not Money"
+- CTA buttons: Sign Up / Log In
+- Show features (AI Matching, Time Bank, Gamification, Community)
+
+/signup
+/login
+- Forms for authentication (stub with Firebase functions)
+
+/dashboard
+- Show current credits, XP, streak
+- Upcoming sessions (dummy data)
+
+/profile
+- Form: Skills I Have, Skills I Want, Bio
+- Save to dummy user context
+
+/skill-matcher
+- Show AI Skill Matcher (basic: suggest partners with overlapping skill tags from dummy JSON)
+- Button to "Start Session"
+
+/session/:id
+- Dummy video/chat placeholder
+- After session -> update credits (+1 for teacher, -1 for learner) in context
+
+/leaderboard
+- Table of top users sorted by XP
+- Weekly challenge banner
+
+/community
+- Feed of posts/events (dummy cards)
+- Option to join challenge
+
+/store
+- Buy credits (dummy buttons: +5 credits, +10 credits)
+- Stripe/Razorpay placeholder integration
+
+/premium
+- Show Premium membership features (Unlimited swaps, Priority matching, Exclusive badges)
+- Dummy Subscribe button
+
+/certification
+- Buy certification (dummy cards like "Certified Python Mentor")
+- Payment placeholder
+
+---
+
+Gamification:
+- XP system: +10 XP per session
+- Badges for milestones (first lesson, 10 lessons, etc.)
+- Streak counter (increase daily login/session)
+
+/context/UserContext.jsx
+- Store user info, credits, XP, streaks, skills
+- Functions: addCredits, useCredits, addXP, updateProfile
+
+---
+
+Folder Structure:
+/src
+ ├── components/
+ │    ├── Navbar.jsx
+ │    ├── Sidebar.jsx
+ │    ├── XPBar.jsx
+ │    ├── SessionCard.jsx
+ │    ├── LeaderboardTable.jsx
+ │    └── StoreItem.jsx
+ ├── pages/
+ │    ├── Home.jsx
+ │    ├── Signup.jsx
+ │    ├── Login.jsx
+ │    ├── Dashboard.jsx
+ │    ├── Profile.jsx
+ │    ├── SkillMatcher.jsx
+ │    ├── Session.jsx
+ │    ├── Leaderboard.jsx
+ │    ├── Community.jsx
+ │    ├── Store.jsx
+ │    ├── Premium.jsx
+ │    └── Certification.jsx
+ ├── context/
+ │    └── UserContext.jsx
+ ├── App.jsx
+ ├── main.jsx
+ └── index.css
+
+---
+
+Important:
+- Use Tailwind for all styling
+- Add responsive design (sidebar collapses on mobile)
+- Use dummy data for profiles, sessions, leaderboard, store items
+- Prepare hooks for Firebase Auth (stub for now)
+
+Goal:
+Generate the full working React app skeleton with pages, routes, sidebar, navbar, dummy content, and gamification logic ready.
