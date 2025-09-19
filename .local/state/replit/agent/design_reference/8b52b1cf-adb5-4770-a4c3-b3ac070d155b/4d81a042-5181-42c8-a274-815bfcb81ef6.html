@@ -1,0 +1,1160 @@
+<html lang="en" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SkillSwap - Swap Skills, Not Money</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+    tailwind.config = {
+        theme: {
+            extend: {
+                borderRadius: {
+                    lg: "var(--radius)",
+                    md: "calc(var(--radius) - 2px)", 
+                    sm: "calc(var(--radius) - 4px)",
+                },
+                colors: {
+                    background: "var(--background)",
+                    foreground: "var(--foreground)",
+                    card: {
+                        DEFAULT: "var(--card)",
+                        foreground: "var(--card-foreground)",
+                    },
+                    popover: {
+                        DEFAULT: "var(--popover)",
+                        foreground: "var(--popover-foreground)",
+                    },
+                    primary: {
+                        DEFAULT: "var(--primary)",
+                        foreground: "var(--primary-foreground)",
+                    },
+                    secondary: {
+                        DEFAULT: "var(--secondary)",
+                        foreground: "var(--secondary-foreground)",
+                    },
+                    muted: {
+                        DEFAULT: "var(--muted)",
+                        foreground: "var(--muted-foreground)",
+                    },
+                    accent: {
+                        DEFAULT: "var(--accent)",
+                        foreground: "var(--accent-foreground)",
+                    },
+                    destructive: {
+                        DEFAULT: "var(--destructive)",
+                        foreground: "var(--destructive-foreground)",
+                    },
+                    border: "var(--border)",
+                    input: "var(--input)",
+                    ring: "var(--ring)",
+                }
+            }
+        }
+    };
+    </script>
+    <style>
+        :root {
+            --background: hsl(210 40% 98%);
+            --foreground: hsl(222 84% 4.9%);
+            --card: hsl(0 0% 100%);
+            --card-foreground: hsl(222 84% 4.9%);
+            --popover: hsl(0 0% 100%);
+            --popover-foreground: hsl(222 84% 4.9%);
+            --primary: hsl(221 83% 53%);
+            --primary-foreground: hsl(210 40% 98%);
+            --secondary: hsl(158 64% 52%);
+            --secondary-foreground: hsl(222 84% 4.9%);
+            --muted: hsl(210 40% 96%);
+            --muted-foreground: hsl(215 16% 47%);
+            --accent: hsl(43 96% 56%);
+            --accent-foreground: hsl(222 84% 4.9%);
+            --destructive: hsl(0 84% 60%);
+            --destructive-foreground: hsl(210 40% 98%);
+            --border: hsl(214 32% 91%);
+            --input: hsl(214 32% 91%);
+            --ring: hsl(221 83% 53%);
+            --radius: 0.75rem;
+            --font-sans: "Inter", system-ui, sans-serif;
+        }
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
+        
+        body { 
+            font-family: var(--font-sans); 
+        }
+        
+        .sidebar-transition {
+            transition: transform 0.3s ease-in-out;
+        }
+        
+        .xp-progress {
+            background: linear-gradient(90deg, var(--secondary) 0%, var(--accent) 100%);
+        }
+        
+        .badge-glow {
+            box-shadow: 0 0 20px hsla(43, 96%, 56%, 0.3);
+        }
+        
+        .skill-tag {
+            background: linear-gradient(135deg, var(--primary) 0%, hsl(249, 83%, 53%) 100%);
+        }
+    </style>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body class="bg-background text-foreground min-h-screen">
+    <!-- @COMPONENT: MainLayout -->
+    <div class="flex h-screen overflow-hidden">
+        <!-- @COMPONENT: Sidebar -->
+        <aside id="sidebar" class="sidebar-transition fixed inset-y-0 left-0 z-50 w-64 bg-card border-r border-border transform -translate-x-full lg:translate-x-0 lg:static lg:inset-0">
+            <div class="flex flex-col h-full">
+                <!-- Sidebar Header -->
+                <div class="flex items-center justify-between p-4 border-b border-border">
+                    <div class="flex items-center space-x-2">
+                        <div class="w-8 h-8 bg-gradient-to-br from-primary to-purple-600 rounded-lg flex items-center justify-center">
+                            <i class="fas fa-exchange-alt text-primary-foreground text-sm"></i>
+                        </div>
+                        <span class="font-bold text-lg text-foreground">SkillSwap</span>
+                    </div>
+                    <button id="closeSidebar" class="lg:hidden text-muted-foreground hover:text-foreground">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+
+                <!-- User Stats -->
+                <div class="p-4 border-b border-border">
+                    <div class="flex items-center space-x-3 mb-4">
+                        <!-- Profile picture placeholder -->
+                        <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="User profile" class="w-10 h-10 rounded-full object-cover" data-mock="true">
+                        <div>
+                            <p class="font-semibold text-sm" data-bind="user.name">Alex Chen</p>
+                            <p class="text-xs text-muted-foreground">Level 12 Mentor</p>
+                        </div>
+                    </div>
+                    
+                    <!-- XP Progress -->
+                    <div class="mb-3">
+                        <div class="flex justify-between text-xs text-muted-foreground mb-1">
+                            <span>XP Progress</span>
+                            <span data-bind="user.xp">1,240/1,500</span>
+                        </div>
+                        <div class="w-full bg-muted rounded-full h-2">
+                            <div class="xp-progress h-2 rounded-full" style="width: 83%"></div>
+                        </div>
+                    </div>
+
+                    <!-- Credits & Streak -->
+                    <div class="grid grid-cols-2 gap-2">
+                        <div class="bg-muted rounded-lg p-2 text-center">
+                            <div class="text-secondary font-bold text-lg" data-bind="user.credits">24</div>
+                            <div class="text-xs text-muted-foreground">Credits</div>
+                        </div>
+                        <div class="bg-muted rounded-lg p-2 text-center">
+                            <div class="text-accent font-bold text-lg" data-bind="user.streak">7</div>
+                            <div class="text-xs text-muted-foreground">Day Streak</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Navigation -->
+                <nav class="flex-1 p-4 space-y-1">
+                    <a href="#dashboard" class="flex items-center space-x-3 px-3 py-2 rounded-lg bg-primary text-primary-foreground">
+                        <i class="fas fa-tachometer-alt w-5"></i>
+                        <span>Dashboard</span>
+                    </a>
+                    <a href="#profile" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                        <i class="fas fa-user w-5"></i>
+                        <span>Profile</span>
+                    </a>
+                    <a href="#skill-matcher" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                        <i class="fas fa-search w-5"></i>
+                        <span>Skill Matcher</span>
+                    </a>
+                    <a href="#sessions" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                        <i class="fas fa-video w-5"></i>
+                        <span>Sessions</span>
+                    </a>
+                    <a href="#leaderboard" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                        <i class="fas fa-trophy w-5"></i>
+                        <span>Leaderboard</span>
+                    </a>
+                    <a href="#community" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                        <i class="fas fa-users w-5"></i>
+                        <span>Community</span>
+                    </a>
+                    <a href="#store" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                        <i class="fas fa-shopping-cart w-5"></i>
+                        <span>Store</span>
+                    </a>
+                    <a href="#premium" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-accent hover:bg-accent hover:text-accent-foreground transition-colors">
+                        <i class="fas fa-crown w-5"></i>
+                        <span>Premium</span>
+                    </a>
+                    <a href="#certification" class="flex items-center space-x-3 px-3 py-2 rounded-lg text-muted-foreground hover:bg-muted hover:text-foreground transition-colors">
+                        <i class="fas fa-certificate w-5"></i>
+                        <span>Certification</span>
+                    </a>
+                </nav>
+            </div>
+        </aside>
+        <!-- @END_COMPONENT: Sidebar -->
+
+        <!-- Main Content Area -->
+        <div class="flex-1 flex flex-col overflow-hidden lg:ml-0">
+            <!-- @COMPONENT: TopNavbar -->
+            <header class="bg-card border-b border-border px-6 py-4">
+                <div class="flex items-center justify-between">
+                    <div class="flex items-center space-x-4">
+                        <button id="openSidebar" class="lg:hidden text-muted-foreground hover:text-foreground">
+                            <i class="fas fa-bars"></i>
+                        </button>
+                        <h1 class="text-xl font-semibold text-foreground">Dashboard</h1>
+                    </div>
+                    
+                    <div class="flex items-center space-x-4">
+                        <!-- Notifications -->
+                        <button class="relative text-muted-foreground hover:text-foreground">
+                            <i class="fas fa-bell"></i>
+                            <span class="absolute -top-1 -right-1 bg-destructive text-destructive-foreground text-xs rounded-full w-4 h-4 flex items-center justify-center">3</span>
+                        </button>
+                        
+                        <!-- User Menu -->
+                        <div class="relative">
+                            <button class="flex items-center space-x-2 text-muted-foreground hover:text-foreground">
+                                <!-- Profile picture -->
+                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="User profile" class="w-8 h-8 rounded-full object-cover" data-mock="true">
+                                <i class="fas fa-chevron-down text-xs"></i>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+            </header>
+            <!-- @END_COMPONENT: TopNavbar -->
+
+            <!-- @COMPONENT: MainContent -->
+            <main class="flex-1 overflow-auto p-6">
+                <!-- @COMPONENT: DashboardOverview -->
+                <div id="dashboard-content">
+                    <!-- Welcome Section -->
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-foreground mb-2">Welcome back, Alex! 👋</h2>
+                        <p class="text-muted-foreground">Ready to share your skills and learn something new today?</p>
+                    </div>
+
+                    <!-- Stats Cards -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                        <div class="bg-card border border-border rounded-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-muted-foreground text-sm">Total Sessions</p>
+                                    <p class="text-2xl font-bold text-foreground" data-bind="user.totalSessions">47</p>
+                                </div>
+                                <div class="bg-primary text-primary-foreground rounded-lg p-3">
+                                    <i class="fas fa-video"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center text-sm">
+                                <span class="text-secondary">+12%</span>
+                                <span class="text-muted-foreground ml-1">from last month</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-card border border-border rounded-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-muted-foreground text-sm">Skills Taught</p>
+                                    <p class="text-2xl font-bold text-foreground" data-bind="user.skillsTaught">8</p>
+                                </div>
+                                <div class="bg-secondary text-white rounded-lg p-3">
+                                    <i class="fas fa-chalkboard-teacher"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center text-sm">
+                                <span class="text-secondary">+2</span>
+                                <span class="text-muted-foreground ml-1">this week</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-card border border-border rounded-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-muted-foreground text-sm">Skills Learned</p>
+                                    <p class="text-2xl font-bold text-foreground" data-bind="user.skillsLearned">12</p>
+                                </div>
+                                <div class="bg-accent text-accent-foreground rounded-lg p-3">
+                                    <i class="fas fa-graduation-cap"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center text-sm">
+                                <span class="text-secondary">+3</span>
+                                <span class="text-muted-foreground ml-1">this month</span>
+                            </div>
+                        </div>
+
+                        <div class="bg-card border border-border rounded-lg p-6">
+                            <div class="flex items-center justify-between">
+                                <div>
+                                    <p class="text-muted-foreground text-sm">Community Rank</p>
+                                    <p class="text-2xl font-bold text-foreground" data-bind="user.rank">#23</p>
+                                </div>
+                                <div class="bg-purple-600 text-white rounded-lg p-3">
+                                    <i class="fas fa-trophy"></i>
+                                </div>
+                            </div>
+                            <div class="mt-4 flex items-center text-sm">
+                                <span class="text-secondary">↑ 5</span>
+                                <span class="text-muted-foreground ml-1">positions</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Recent Activity & Upcoming Sessions -->
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-8 mb-8">
+                        <!-- Upcoming Sessions -->
+                        <div class="bg-card border border-border rounded-lg p-6">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">Upcoming Sessions</h3>
+                            <div class="space-y-4">
+                                <!-- @MAP: upcomingSessions.map(session => ( -->
+                                <div class="flex items-center space-x-4 p-4 bg-muted rounded-lg" data-mock="true">
+                                    <!-- Partner profile picture -->
+                                    <img src="https://pixabay.com/get/g4aa203475e556b2d14f74ab33f7e26b58da290d3a2c7af3b83351e2a5dbf68e945716c29189614c8a674715264cfdae7723730084df91102e1e82598e032b261_1280.jpg" alt="Session partner" class="w-12 h-12 rounded-full object-cover">
+                                    <div class="flex-1">
+                                        <p class="font-semibold text-foreground">Learn React Hooks</p>
+                                        <p class="text-sm text-muted-foreground">with Sarah Johnson</p>
+                                        <p class="text-xs text-muted-foreground">Today at 3:00 PM</p>
+                                    </div>
+                                    <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm hover:bg-primary/90 transition-colors">
+                                        Join
+                                    </button>
+                                </div>
+                                <!-- @END_MAP )) -->
+
+                                <div class="flex items-center space-x-4 p-4 bg-muted rounded-lg" data-mock="true">
+                                    <!-- Partner profile picture -->
+                                    <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="Session partner" class="w-12 h-12 rounded-full object-cover">
+                                    <div class="flex-1">
+                                        <p class="font-semibold text-foreground">Teach Python Basics</p>
+                                        <p class="text-sm text-muted-foreground">with Mike Rodriguez</p>
+                                        <p class="text-xs text-muted-foreground">Tomorrow at 10:00 AM</p>
+                                    </div>
+                                    <button class="bg-secondary text-white px-4 py-2 rounded-lg text-sm hover:bg-secondary/90 transition-colors">
+                                        Prepare
+                                    </button>
+                                </div>
+
+                                <div class="flex items-center space-x-4 p-4 bg-muted rounded-lg" data-mock="true">
+                                    <!-- Partner profile picture -->
+                                    <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="Session partner" class="w-12 h-12 rounded-full object-cover">
+                                    <div class="flex-1">
+                                        <p class="font-semibold text-foreground">Learn UI/UX Design</p>
+                                        <p class="text-sm text-muted-foreground">with Emma Davis</p>
+                                        <p class="text-xs text-muted-foreground">Friday at 2:00 PM</p>
+                                    </div>
+                                    <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg text-sm hover:bg-primary/90 transition-colors">
+                                        Join
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Recent Achievements -->
+                        <div class="bg-card border border-border rounded-lg p-6">
+                            <h3 class="text-lg font-semibold text-foreground mb-4">Recent Achievements</h3>
+                            <div class="space-y-4">
+                                <div class="flex items-center space-x-4 p-4 bg-gradient-to-r from-accent/10 to-secondary/10 rounded-lg border border-accent/20" data-mock="true">
+                                    <div class="bg-accent text-accent-foreground rounded-full p-3 badge-glow">
+                                        <i class="fas fa-fire"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-foreground">7-Day Streak!</p>
+                                        <p class="text-sm text-muted-foreground">Keep the momentum going</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center space-x-4 p-4 bg-gradient-to-r from-secondary/10 to-primary/10 rounded-lg border border-secondary/20" data-mock="true">
+                                    <div class="bg-secondary text-white rounded-full p-3">
+                                        <i class="fas fa-star"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-foreground">5-Star Teacher</p>
+                                        <p class="text-sm text-muted-foreground">Earned from recent Python session</p>
+                                    </div>
+                                </div>
+
+                                <div class="flex items-center space-x-4 p-4 bg-gradient-to-r from-primary/10 to-purple-600/10 rounded-lg border border-primary/20" data-mock="true">
+                                    <div class="bg-primary text-primary-foreground rounded-full p-3">
+                                        <i class="fas fa-level-up-alt"></i>
+                                    </div>
+                                    <div>
+                                        <p class="font-semibold text-foreground">Level Up!</p>
+                                        <p class="text-sm text-muted-foreground">Welcome to Level 12</p>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Quick Actions -->
+                    <div class="bg-card border border-border rounded-lg p-6">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">Quick Actions</h3>
+                        <div class="grid grid-cols-2 md:grid-cols-4 gap-4">
+                            <button class="flex flex-col items-center p-4 bg-primary text-primary-foreground rounded-lg hover:bg-primary/90 transition-colors">
+                                <i class="fas fa-search text-2xl mb-2"></i>
+                                <span class="text-sm font-medium">Find Skills</span>
+                            </button>
+                            <button class="flex flex-col items-center p-4 bg-secondary text-white rounded-lg hover:bg-secondary/90 transition-colors">
+                                <i class="fas fa-plus text-2xl mb-2"></i>
+                                <span class="text-sm font-medium">Add Skill</span>
+                            </button>
+                            <button class="flex flex-col items-center p-4 bg-accent text-accent-foreground rounded-lg hover:bg-accent/90 transition-colors">
+                                <i class="fas fa-calendar text-2xl mb-2"></i>
+                                <span class="text-sm font-medium">Schedule</span>
+                            </button>
+                            <button class="flex flex-col items-center p-4 bg-purple-600 text-white rounded-lg hover:bg-purple-700 transition-colors">
+                                <i class="fas fa-trophy text-2xl mb-2"></i>
+                                <span class="text-sm font-medium">Leaderboard</span>
+                            </button>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: DashboardOverview -->
+
+                <!-- @COMPONENT: SkillMatcherPage (Hidden by default) -->
+                <div id="skill-matcher-content" class="hidden">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-foreground mb-2">AI Skill Matcher</h2>
+                        <p class="text-muted-foreground">Find the perfect learning partner based on your skills and interests</p>
+                    </div>
+
+                    <!-- Search Filters -->
+                    <div class="bg-card border border-border rounded-lg p-6 mb-8">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">What do you want to learn?</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-4">
+                            <input type="text" placeholder="Search skills..." class="px-4 py-2 border border-input rounded-lg bg-background text-foreground">
+                            <select class="px-4 py-2 border border-input rounded-lg bg-background text-foreground">
+                                <option>All Categories</option>
+                                <option>Programming</option>
+                                <option>Design</option>
+                                <option>Languages</option>
+                                <option>Business</option>
+                            </select>
+                            <select class="px-4 py-2 border border-input rounded-lg bg-background text-foreground">
+                                <option>All Levels</option>
+                                <option>Beginner</option>
+                                <option>Intermediate</option>
+                                <option>Advanced</option>
+                            </select>
+                        </div>
+                        <button class="bg-primary text-primary-foreground px-6 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                            <i class="fas fa-magic mr-2"></i>Find Matches
+                        </button>
+                    </div>
+
+                    <!-- Matched Partners -->
+                    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+                        <!-- @MAP: matchedPartners.map(partner => ( -->
+                        <div class="bg-card border border-border rounded-lg p-6 hover:shadow-lg transition-shadow" data-mock="true">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <!-- Partner photo -->
+                                <img src="https://pixabay.com/get/g0c6cadf1efd0f26b3b10d039127a38283ad27bc1ef52273dce9548fd1187718c6268cb963d82c5b2f4292857868f23dbae9661dc69fd94655db9c34f3cf121fa_1280.jpg" alt="Partner" class="w-16 h-16 rounded-full object-cover">
+                                <div>
+                                    <h4 class="font-semibold text-foreground">Sarah Johnson</h4>
+                                    <p class="text-sm text-muted-foreground">React Expert</p>
+                                    <div class="flex items-center space-x-1 mt-1">
+                                        <div class="flex text-yellow-400">
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                        </div>
+                                        <span class="text-xs text-muted-foreground">(4.9)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <p class="text-sm text-muted-foreground mb-2">Teaches:</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="skill-tag text-white px-2 py-1 rounded-full text-xs">React</span>
+                                    <span class="skill-tag text-white px-2 py-1 rounded-full text-xs">JavaScript</span>
+                                    <span class="skill-tag text-white px-2 py-1 rounded-full text-xs">TypeScript</span>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <p class="text-sm text-muted-foreground mb-2">Wants to learn:</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-muted text-muted-foreground px-2 py-1 rounded-full text-xs">Python</span>
+                                    <span class="bg-muted text-muted-foreground px-2 py-1 rounded-full text-xs">Django</span>
+                                </div>
+                            </div>
+
+                            <div class="flex space-x-2">
+                                <button class="flex-1 bg-primary text-primary-foreground py-2 rounded-lg text-sm hover:bg-primary/90 transition-colors">
+                                    <i class="fas fa-handshake mr-1"></i>Connect
+                                </button>
+                                <button class="bg-muted text-muted-foreground p-2 rounded-lg hover:bg-border transition-colors">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+
+                        <div class="bg-card border border-border rounded-lg p-6 hover:shadow-lg transition-shadow" data-mock="true">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <!-- Partner photo -->
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="Partner" class="w-16 h-16 rounded-full object-cover">
+                                <div>
+                                    <h4 class="font-semibold text-foreground">Mike Rodriguez</h4>
+                                    <p class="text-sm text-muted-foreground">UI/UX Designer</p>
+                                    <div class="flex items-center space-x-1 mt-1">
+                                        <div class="flex text-yellow-400">
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star-half-alt text-xs"></i>
+                                        </div>
+                                        <span class="text-xs text-muted-foreground">(4.7)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <p class="text-sm text-muted-foreground mb-2">Teaches:</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="skill-tag text-white px-2 py-1 rounded-full text-xs">Figma</span>
+                                    <span class="skill-tag text-white px-2 py-1 rounded-full text-xs">Design Systems</span>
+                                    <span class="skill-tag text-white px-2 py-1 rounded-full text-xs">Prototyping</span>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <p class="text-sm text-muted-foreground mb-2">Wants to learn:</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-muted text-muted-foreground px-2 py-1 rounded-full text-xs">React</span>
+                                    <span class="bg-muted text-muted-foreground px-2 py-1 rounded-full text-xs">CSS</span>
+                                </div>
+                            </div>
+
+                            <div class="flex space-x-2">
+                                <button class="flex-1 bg-primary text-primary-foreground py-2 rounded-lg text-sm hover:bg-primary/90 transition-colors">
+                                    <i class="fas fa-handshake mr-1"></i>Connect
+                                </button>
+                                <button class="bg-muted text-muted-foreground p-2 rounded-lg hover:bg-border transition-colors">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="bg-card border border-border rounded-lg p-6 hover:shadow-lg transition-shadow" data-mock="true">
+                            <div class="flex items-center space-x-4 mb-4">
+                                <!-- Partner photo -->
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="Partner" class="w-16 h-16 rounded-full object-cover">
+                                <div>
+                                    <h4 class="font-semibold text-foreground">Emma Davis</h4>
+                                    <p class="text-sm text-muted-foreground">Data Scientist</p>
+                                    <div class="flex items-center space-x-1 mt-1">
+                                        <div class="flex text-yellow-400">
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                            <i class="fas fa-star text-xs"></i>
+                                        </div>
+                                        <span class="text-xs text-muted-foreground">(5.0)</span>
+                                    </div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <p class="text-sm text-muted-foreground mb-2">Teaches:</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="skill-tag text-white px-2 py-1 rounded-full text-xs">Python</span>
+                                    <span class="skill-tag text-white px-2 py-1 rounded-full text-xs">Machine Learning</span>
+                                    <span class="skill-tag text-white px-2 py-1 rounded-full text-xs">Data Analysis</span>
+                                </div>
+                            </div>
+
+                            <div class="mb-4">
+                                <p class="text-sm text-muted-foreground mb-2">Wants to learn:</p>
+                                <div class="flex flex-wrap gap-2">
+                                    <span class="bg-muted text-muted-foreground px-2 py-1 rounded-full text-xs">DevOps</span>
+                                    <span class="bg-muted text-muted-foreground px-2 py-1 rounded-full text-xs">AWS</span>
+                                </div>
+                            </div>
+
+                            <div class="flex space-x-2">
+                                <button class="flex-1 bg-primary text-primary-foreground py-2 rounded-lg text-sm hover:bg-primary/90 transition-colors">
+                                    <i class="fas fa-handshake mr-1"></i>Connect
+                                </button>
+                                <button class="bg-muted text-muted-foreground p-2 rounded-lg hover:bg-border transition-colors">
+                                    <i class="fas fa-heart"></i>
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: SkillMatcherPage -->
+
+                <!-- @COMPONENT: LeaderboardPage (Hidden by default) -->
+                <div id="leaderboard-content" class="hidden">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-foreground mb-2">Community Leaderboard</h2>
+                        <p class="text-muted-foreground">See how you rank among skill sharers this week</p>
+                    </div>
+
+                    <!-- Weekly Challenge Banner -->
+                    <div class="bg-gradient-to-r from-primary to-purple-600 text-white rounded-lg p-6 mb-8">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">🏆 Weekly Challenge</h3>
+                                <p class="mb-4">Complete 5 sessions this week to earn the "Teaching Master" badge!</p>
+                                <div class="bg-white/20 rounded-full h-2 mb-2">
+                                    <div class="bg-white rounded-full h-2" style="width: 60%"></div>
+                                </div>
+                                <p class="text-sm">3/5 sessions completed</p>
+                            </div>
+                            <div class="text-6xl opacity-50">
+                                <i class="fas fa-trophy"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Leaderboard Table -->
+                    <div class="bg-card border border-border rounded-lg overflow-hidden">
+                        <div class="px-6 py-4 border-b border-border">
+                            <h3 class="text-lg font-semibold text-foreground">Top Skill Sharers</h3>
+                        </div>
+                        <div class="overflow-x-auto">
+                            <table class="w-full">
+                                <thead class="bg-muted">
+                                    <tr>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Rank</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">User</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">XP</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Sessions</th>
+                                        <th class="px-6 py-3 text-left text-xs font-medium text-muted-foreground uppercase tracking-wider">Streak</th>
+                                    </tr>
+                                </thead>
+                                <tbody class="divide-y divide-border">
+                                    <!-- @MAP: leaderboardData.map((user, index) => ( -->
+                                    <tr class="hover:bg-muted/50" data-mock="true">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center">
+                                                <span class="text-2xl">🥇</span>
+                                                <span class="ml-2 font-semibold text-foreground">1</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center space-x-3">
+                                                <!-- User profile picture -->
+                                                <img src="https://pixabay.com/get/gff2c028036191b50582461bd4b2f935e6a212c89a5102a12f02f76fb1011a97dc10f9d9164b2a4ce2a35fa86261022eab14d4375f3e7d3066063722a0170beff_1280.jpg" alt="User" class="w-10 h-10 rounded-full object-cover">
+                                                <div>
+                                                    <p class="font-semibold text-foreground">Sarah Johnson</p>
+                                                    <p class="text-sm text-muted-foreground">React Expert</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="font-bold text-secondary">2,450</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="text-foreground">89</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-fire text-accent"></i>
+                                                <span class="font-semibold text-accent">12</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                    <!-- @END_MAP )) -->
+
+                                    <tr class="hover:bg-muted/50" data-mock="true">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center">
+                                                <span class="text-2xl">🥈</span>
+                                                <span class="ml-2 font-semibold text-foreground">2</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center space-x-3">
+                                                <!-- User profile picture -->
+                                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="User" class="w-10 h-10 rounded-full object-cover">
+                                                <div>
+                                                    <p class="font-semibold text-foreground">Mike Rodriguez</p>
+                                                    <p class="text-sm text-muted-foreground">UI/UX Designer</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="font-bold text-secondary">2,180</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="text-foreground">76</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-fire text-accent"></i>
+                                                <span class="font-semibold text-accent">8</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <tr class="hover:bg-muted/50" data-mock="true">
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center">
+                                                <span class="text-2xl">🥉</span>
+                                                <span class="ml-2 font-semibold text-foreground">3</span>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center space-x-3">
+                                                <!-- User profile picture -->
+                                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="User" class="w-10 h-10 rounded-full object-cover">
+                                                <div>
+                                                    <p class="font-semibold text-foreground">Emma Davis</p>
+                                                    <p class="text-sm text-muted-foreground">Data Scientist</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="font-bold text-secondary">1,950</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="text-foreground">68</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-fire text-accent"></i>
+                                                <span class="font-semibold text-accent">15</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+
+                                    <!-- Current User Row (Highlighted) -->
+                                    <tr class="bg-primary/10 border-l-4 border-primary" data-mock="true">
+                                        <td class="px-6 py-4">
+                                            <span class="font-semibold text-foreground">23</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center space-x-3">
+                                                <!-- Current user profile picture -->
+                                                <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="You" class="w-10 h-10 rounded-full object-cover">
+                                                <div>
+                                                    <p class="font-semibold text-foreground">Alex Chen (You)</p>
+                                                    <p class="text-sm text-muted-foreground">Full Stack Developer</p>
+                                                </div>
+                                            </div>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="font-bold text-secondary">1,240</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <span class="text-foreground">47</span>
+                                        </td>
+                                        <td class="px-6 py-4">
+                                            <div class="flex items-center space-x-1">
+                                                <i class="fas fa-fire text-accent"></i>
+                                                <span class="font-semibold text-accent">7</span>
+                                            </div>
+                                        </td>
+                                    </tr>
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: LeaderboardPage -->
+
+                <!-- @COMPONENT: CommunityPage (Hidden by default) -->
+                <div id="community-content" class="hidden">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-foreground mb-2">Community</h2>
+                        <p class="text-muted-foreground">Connect with fellow skill sharers and join exciting challenges</p>
+                    </div>
+
+                    <!-- Create Post -->
+                    <div class="bg-card border border-border rounded-lg p-6 mb-8">
+                        <div class="flex items-start space-x-4">
+                            <!-- User profile picture -->
+                            <img src="https://images.unsplash.com/photo-1472099645785-5658abf4ff4e?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="Your profile" class="w-12 h-12 rounded-full object-cover" data-mock="true">
+                            <div class="flex-1">
+                                <textarea placeholder="Share your learning journey, ask questions, or celebrate achievements..." class="w-full p-4 border border-input rounded-lg bg-background text-foreground resize-none" rows="3"></textarea>
+                                <div class="flex items-center justify-between mt-4">
+                                    <div class="flex items-center space-x-4">
+                                        <button class="text-muted-foreground hover:text-foreground">
+                                            <i class="fas fa-image"></i>
+                                        </button>
+                                        <button class="text-muted-foreground hover:text-foreground">
+                                            <i class="fas fa-video"></i>
+                                        </button>
+                                        <button class="text-muted-foreground hover:text-foreground">
+                                            <i class="fas fa-poll"></i>
+                                        </button>
+                                    </div>
+                                    <button class="bg-primary text-primary-foreground px-6 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                                        Post
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Community Feed -->
+                    <div class="space-y-6">
+                        <!-- @MAP: communityPosts.map(post => ( -->
+                        <div class="bg-card border border-border rounded-lg p-6" data-mock="true">
+                            <div class="flex items-start space-x-4">
+                                <!-- Post author profile picture -->
+                                <img src="https://pixabay.com/get/g0339ac4ceac855ca1dccd2acc920b4f6c4d8c57d0bcf6085b0b8fc57366da5e6b3bfc17844b073aeb72f38a123140bf322260b60e9dbe62af46ee0ae2ae9a902_1280.jpg" alt="Sarah Johnson" class="w-12 h-12 rounded-full object-cover">
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <h4 class="font-semibold text-foreground">Sarah Johnson</h4>
+                                        <span class="bg-primary text-primary-foreground px-2 py-1 rounded-full text-xs">React Expert</span>
+                                        <span class="text-sm text-muted-foreground">2 hours ago</span>
+                                    </div>
+                                    <p class="text-foreground mb-4">Just finished an amazing React Hooks session with @mike_dev! The way we broke down useEffect was incredible. Anyone else struggled with dependency arrays? 🤔</p>
+                                    
+                                    <!-- Post Image -->
+                                    <img src="https://images.unsplash.com/photo-1633356122544-f134324a6cee?ixlib=rb-4.0.3&auto=format&fit=crop&w=800&h=400" alt="React code session" class="w-full h-48 object-cover rounded-lg mb-4">
+                                    
+                                    <div class="flex items-center space-x-6 text-muted-foreground">
+                                        <button class="flex items-center space-x-2 hover:text-accent transition-colors">
+                                            <i class="fas fa-heart"></i>
+                                            <span>24</span>
+                                        </button>
+                                        <button class="flex items-center space-x-2 hover:text-primary transition-colors">
+                                            <i class="fas fa-comment"></i>
+                                            <span>8</span>
+                                        </button>
+                                        <button class="flex items-center space-x-2 hover:text-secondary transition-colors">
+                                            <i class="fas fa-share"></i>
+                                            <span>Share</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                        <!-- @END_MAP )) -->
+
+                        <div class="bg-card border border-border rounded-lg p-6" data-mock="true">
+                            <div class="flex items-start space-x-4">
+                                <!-- Post author profile picture -->
+                                <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="Mike Rodriguez" class="w-12 h-12 rounded-full object-cover">
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <h4 class="font-semibold text-foreground">Mike Rodriguez</h4>
+                                        <span class="bg-secondary text-white px-2 py-1 rounded-full text-xs">UI/UX Designer</span>
+                                        <span class="text-sm text-muted-foreground">5 hours ago</span>
+                                    </div>
+                                    <p class="text-foreground mb-4">🎉 Achievement unlocked! Just completed my 50th teaching session. Thank you to all my amazing students who made this journey incredible. Here's to the next 50! 🚀</p>
+                                    
+                                    <div class="bg-gradient-to-r from-accent/10 to-secondary/10 border border-accent/20 rounded-lg p-4 mb-4">
+                                        <div class="flex items-center space-x-3">
+                                            <div class="bg-accent text-accent-foreground rounded-full p-3 badge-glow">
+                                                <i class="fas fa-trophy"></i>
+                                            </div>
+                                            <div>
+                                                <p class="font-semibold text-foreground">Master Teacher Badge Earned!</p>
+                                                <p class="text-sm text-muted-foreground">Complete 50 teaching sessions</p>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center space-x-6 text-muted-foreground">
+                                        <button class="flex items-center space-x-2 hover:text-accent transition-colors">
+                                            <i class="fas fa-heart"></i>
+                                            <span>56</span>
+                                        </button>
+                                        <button class="flex items-center space-x-2 hover:text-primary transition-colors">
+                                            <i class="fas fa-comment"></i>
+                                            <span>12</span>
+                                        </button>
+                                        <button class="flex items-center space-x-2 hover:text-secondary transition-colors">
+                                            <i class="fas fa-share"></i>
+                                            <span>Share</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="bg-card border border-border rounded-lg p-6" data-mock="true">
+                            <div class="flex items-start space-x-4">
+                                <!-- Post author profile picture -->
+                                <img src="https://images.unsplash.com/photo-1438761681033-6461ffad8d80?ixlib=rb-4.0.3&auto=format&fit=crop&w=150&h=150" alt="Emma Davis" class="w-12 h-12 rounded-full object-cover">
+                                <div class="flex-1">
+                                    <div class="flex items-center space-x-2 mb-2">
+                                        <h4 class="font-semibold text-foreground">Emma Davis</h4>
+                                        <span class="bg-purple-600 text-white px-2 py-1 rounded-full text-xs">Data Scientist</span>
+                                        <span class="text-sm text-muted-foreground">1 day ago</span>
+                                    </div>
+                                    <p class="text-foreground mb-4">Starting a new weekly challenge: "Data Visualization Masters" 📊 Who wants to join me in creating beautiful charts and dashboards? We'll cover everything from basic plots to interactive visualizations!</p>
+                                    
+                                    <div class="bg-gradient-to-r from-primary/10 to-purple-600/10 border border-primary/20 rounded-lg p-4 mb-4">
+                                        <div class="flex items-center justify-between">
+                                            <div>
+                                                <h5 class="font-semibold text-foreground">📊 Data Visualization Challenge</h5>
+                                                <p class="text-sm text-muted-foreground">Weekly • 7 days left</p>
+                                                <p class="text-sm text-muted-foreground">12 participants joined</p>
+                                            </div>
+                                            <button class="bg-primary text-primary-foreground px-4 py-2 rounded-lg hover:bg-primary/90 transition-colors">
+                                                Join Challenge
+                                            </button>
+                                        </div>
+                                    </div>
+                                    
+                                    <div class="flex items-center space-x-6 text-muted-foreground">
+                                        <button class="flex items-center space-x-2 hover:text-accent transition-colors">
+                                            <i class="fas fa-heart"></i>
+                                            <span>18</span>
+                                        </button>
+                                        <button class="flex items-center space-x-2 hover:text-primary transition-colors">
+                                            <i class="fas fa-comment"></i>
+                                            <span>5</span>
+                                        </button>
+                                        <button class="flex items-center space-x-2 hover:text-secondary transition-colors">
+                                            <i class="fas fa-share"></i>
+                                            <span>Share</span>
+                                        </button>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: CommunityPage -->
+
+                <!-- @COMPONENT: StorePage (Hidden by default) -->
+                <div id="store-content" class="hidden">
+                    <div class="mb-8">
+                        <h2 class="text-2xl font-bold text-foreground mb-2">SkillSwap Store</h2>
+                        <p class="text-muted-foreground">Purchase credits to unlock more learning opportunities</p>
+                    </div>
+
+                    <!-- Current Balance -->
+                    <div class="bg-gradient-to-r from-secondary to-accent text-white rounded-lg p-6 mb-8">
+                        <div class="flex items-center justify-between">
+                            <div>
+                                <h3 class="text-xl font-bold mb-2">Your Balance</h3>
+                                <p class="text-3xl font-bold" data-bind="user.credits">24 Credits</p>
+                                <p class="text-sm opacity-90">Enough for 24 learning sessions</p>
+                            </div>
+                            <div class="text-6xl opacity-50">
+                                <i class="fas fa-coins"></i>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Credit Packages -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">Credit Packages</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                            <!-- @MAP: creditPackages.map(package => ( -->
+                            <div class="bg-card border border-border rounded-lg p-6 hover:shadow-lg transition-shadow" data-mock="true">
+                                <div class="text-center">
+                                    <div class="bg-primary text-primary-foreground rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                        <i class="fas fa-coins text-2xl"></i>
+                                    </div>
+                                    <h4 class="text-xl font-bold text-foreground mb-2">Starter Pack</h4>
+                                    <p class="text-3xl font-bold text-secondary mb-2">5 Credits</p>
+                                    <p class="text-muted-foreground mb-4">Perfect for trying out new skills</p>
+                                    <p class="text-2xl font-bold text-foreground mb-4">$4.99</p>
+                                    <button class="w-full bg-primary text-primary-foreground py-3 rounded-lg hover:bg-primary/90 transition-colors">
+                                        Purchase
+                                    </button>
+                                </div>
+                            </div>
+                            <!-- @END_MAP )) -->
+
+                            <div class="bg-card border border-accent rounded-lg p-6 hover:shadow-lg transition-shadow relative" data-mock="true">
+                                <div class="absolute -top-3 left-1/2 transform -translate-x-1/2">
+                                    <span class="bg-accent text-accent-foreground px-3 py-1 rounded-full text-sm font-semibold">Most Popular</span>
+                                </div>
+                                <div class="text-center">
+                                    <div class="bg-accent text-accent-foreground rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                        <i class="fas fa-star text-2xl"></i>
+                                    </div>
+                                    <h4 class="text-xl font-bold text-foreground mb-2">Growth Pack</h4>
+                                    <p class="text-3xl font-bold text-secondary mb-2">15 Credits</p>
+                                    <p class="text-muted-foreground mb-4">Great value for regular learners</p>
+                                    <div class="mb-4">
+                                        <p class="text-2xl font-bold text-foreground">$12.99</p>
+                                        <p class="text-sm text-muted-foreground line-through">$14.95</p>
+                                    </div>
+                                    <button class="w-full bg-accent text-accent-foreground py-3 rounded-lg hover:bg-accent/90 transition-colors">
+                                        Purchase
+                                    </button>
+                                </div>
+                            </div>
+
+                            <div class="bg-card border border-border rounded-lg p-6 hover:shadow-lg transition-shadow" data-mock="true">
+                                <div class="text-center">
+                                    <div class="bg-secondary text-white rounded-full w-16 h-16 flex items-center justify-center mx-auto mb-4">
+                                        <i class="fas fa-gem text-2xl"></i>
+                                    </div>
+                                    <h4 class="text-xl font-bold text-foreground mb-2">Pro Pack</h4>
+                                    <p class="text-3xl font-bold text-secondary mb-2">50 Credits</p>
+                                    <p class="text-muted-foreground mb-4">Best value for serious learners</p>
+                                    <div class="mb-4">
+                                        <p class="text-2xl font-bold text-foreground">$39.99</p>
+                                        <p class="text-sm text-muted-foreground line-through">$49.95</p>
+                                    </div>
+                                    <button class="w-full bg-secondary text-white py-3 rounded-lg hover:bg-secondary/90 transition-colors">
+                                        Purchase
+                                    </button>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Bonus Offers -->
+                    <div class="mb-8">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">Bonus Offers</h3>
+                        <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+                            <div class="bg-gradient-to-r from-purple-600 to-pink-600 text-white rounded-lg p-6" data-mock="true">
+                                <h4 class="text-xl font-bold mb-2">🎁 First Purchase Bonus</h4>
+                                <p class="mb-4">Get 5 extra credits with your first purchase of any package!</p>
+                                <button class="bg-white text-purple-600 px-6 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                                    Claim Offer
+                                </button>
+                            </div>
+
+                            <div class="bg-gradient-to-r from-secondary to-primary text-white rounded-lg p-6" data-mock="true">
+                                <h4 class="text-xl font-bold mb-2">🔥 Streak Bonus</h4>
+                                <p class="mb-4">Maintain a 7-day streak to earn 3 bonus credits every week!</p>
+                                <button class="bg-white text-secondary px-6 py-2 rounded-lg font-semibold hover:bg-gray-100 transition-colors">
+                                    Learn More
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Payment Methods -->
+                    <div class="bg-card border border-border rounded-lg p-6">
+                        <h3 class="text-lg font-semibold text-foreground mb-4">Accepted Payment Methods</h3>
+                        <div class="flex items-center space-x-6 text-muted-foreground">
+                            <i class="fab fa-cc-visa text-2xl"></i>
+                            <i class="fab fa-cc-mastercard text-2xl"></i>
+                            <i class="fab fa-cc-paypal text-2xl"></i>
+                            <i class="fab fa-apple-pay text-2xl"></i>
+                            <i class="fab fa-google-pay text-2xl"></i>
+                        </div>
+                        <p class="text-sm text-muted-foreground mt-4">All transactions are secure and encrypted. 30-day money-back guarantee.</p>
+                    </div>
+                </div>
+                <!-- @END_COMPONENT: StorePage -->
+            </main>
+            <!-- @END_COMPONENT: MainContent -->
+        </div>
+    </div>
+    <!-- @END_COMPONENT: MainLayout -->
+
+    <!-- Sidebar Overlay for Mobile -->
+    <div id="sidebarOverlay" class="fixed inset-0 bg-black bg-opacity-50 z-40 lg:hidden hidden"></div>
+
+    <script>
+        // TODO: Replace with React state management and proper event handlers
+        (function() {
+            // Sidebar toggle functionality for mobile
+            const sidebar = document.getElementById('sidebar');
+            const overlay = document.getElementById('sidebarOverlay');
+            const openButton = document.getElementById('openSidebar');
+            const closeButton = document.getElementById('closeSidebar');
+
+            function openSidebar() {
+                sidebar.classList.remove('-translate-x-full');
+                overlay.classList.remove('hidden');
+            }
+
+            function closeSidebar() {
+                sidebar.classList.add('-translate-x-full');
+                overlay.classList.add('hidden');
+            }
+
+            openButton?.addEventListener('click', openSidebar);
+            closeButton?.addEventListener('click', closeSidebar);
+            overlay?.addEventListener('click', closeSidebar);
+
+            // Navigation functionality - simulate React Router
+            const navLinks = document.querySelectorAll('nav a[href^="#"]');
+            const contentSections = {
+                '#dashboard': 'dashboard-content',
+                '#skill-matcher': 'skill-matcher-content', 
+                '#leaderboard': 'leaderboard-content',
+                '#community': 'community-content',
+                '#store': 'store-content'
+            };
+
+            function showContent(targetId) {
+                // Hide all content sections
+                Object.values(contentSections).forEach(sectionId => {
+                    const section = document.getElementById(sectionId);
+                    if (section) {
+                        section.classList.add('hidden');
+                    }
+                });
+
+                // Show target content
+                const targetSection = document.getElementById(contentSections[targetId]);
+                if (targetSection) {
+                    targetSection.classList.remove('hidden');
+                }
+
+                // Update active navigation state
+                navLinks.forEach(link => {
+                    link.classList.remove('bg-primary', 'text-primary-foreground');
+                    link.classList.add('text-muted-foreground', 'hover:bg-muted', 'hover:text-foreground');
+                });
+
+                const activeLink = document.querySelector(`nav a[href="${targetId}"]`);
+                if (activeLink) {
+                    activeLink.classList.add('bg-primary', 'text-primary-foreground');
+                    activeLink.classList.remove('text-muted-foreground', 'hover:bg-muted', 'hover:text-foreground');
+                }
+
+                // Update page title
+                const titles = {
+                    '#dashboard': 'Dashboard',
+                    '#skill-matcher': 'Skill Matcher',
+                    '#leaderboard': 'Leaderboard', 
+                    '#community': 'Community',
+                    '#store': 'Store'
+                };
+                
+                const pageTitle = document.querySelector('header h1');
+                if (pageTitle && titles[targetId]) {
+                    pageTitle.textContent = titles[targetId];
+                }
+
+                // Close sidebar on mobile after navigation
+                if (window.innerWidth < 1024) {
+                    closeSidebar();
+                }
+            }
+
+            navLinks.forEach(link => {
+                link.addEventListener('click', (e) => {
+                    e.preventDefault();
+                    const targetId = link.getAttribute('href');
+                    if (contentSections[targetId]) {
+                        showContent(targetId);
+                    }
+                });
+            });
+
+            // TODO: Implement actual business logic for:
+            // - Credit transactions and balance updates
+            // - XP calculations and level progression  
+            // - Session booking and management
+            // - Real-time messaging and notifications
+            // - File uploads and media handling
+            // - Search and filtering functionality
+            // - User authentication and profile management
+            // - API integrations for payments and external services
+
+        })();
+    </script>
+</body>
+</html>

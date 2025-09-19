@@ -2,11 +2,11 @@ import { initializeApp } from "firebase/app";
 import { getAuth, signInWithRedirect, GoogleAuthProvider, getRedirectResult, signOut } from "firebase/auth";
 
 const firebaseConfig = {
-  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "demo-api-key",
-  authDomain: `${import.meta.env.VITE_FIREBASE_PROJECT_ID || "skillswap-demo"}.firebaseapp.com`,
-  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "skillswap-demo",
-  storageBucket: `${import.meta.env.VITE_FIREBASE_PROJECT_ID || "skillswap-demo"}.firebasestorage.app`,
-  appId: import.meta.env.VITE_FIREBASE_APP_ID || "demo-app-id",
+  apiKey: import.meta.env.VITE_FIREBASE_API_KEY || "AIzaSyBXmXSaa-tm9kXRUaX8-U01bQ-E2M48o88",
+  authDomain: `${import.meta.env.VITE_FIREBASE_PROJECT_ID || "datasending-99c84"}.firebaseapp.com`,
+  projectId: import.meta.env.VITE_FIREBASE_PROJECT_ID || "datasending-99c84",
+  storageBucket: `${import.meta.env.VITE_FIREBASE_PROJECT_ID || "datasending-99c84.firebasestorage.app"}.firebasestorage.app`,
+  appId: import.meta.env.VITE_FIREBASE_APP_ID || "1:1033696008238:web:2508cdd7a230640ff1a7bf",
 };
 
 const app = initializeApp(firebaseConfig);
